@@ -87,6 +87,8 @@ npm run start    # servir el build
 npm run lint     # lint de Next.js
 ```
 
+Para ejecutar `npm run test:e2e` o `npm run verify`, configura `NEXT_PUBLIC_SUPABASE_URL` y las claves de una instancia local de Supabase con datos de prueba. La comprobación previa rechaza URLs remotas antes de compilar o arrancar el servidor de pruebas.
+
 ## Estrategia De Repositorio
 
 Replaid se mantiene como monorepo ligero. La web principal y Pick Lab viven en la raiz; apps auxiliares con runtime propio viven en `apps/*`.

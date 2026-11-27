@@ -14,12 +14,31 @@ import { absoluteUrl, SITE_NAME } from '@/lib/seo'
 import { deadlockBreadcrumbs, deadlockHeroLabel } from '@/lib/deadlock-seo'
 import ArticleAd from './ArticleAd'
 import ArticleAdLayout from './ArticleAdLayout'
+import { isPathAdEligible } from '@/lib/ad-inventory-policy'
 import { isReviewedGameArticleAdEligible } from '@/lib/game-article-ad-policy'
 
 const sectionLabels: Record<string, string> = { heroes: 'Héroes', counters: 'Counters', builds: 'Builds', guides: 'Guías', news: 'Noticias', 'patch-notes': 'Parches', maps: 'Mapas', 'team-comps': 'Composiciones' }
 const deadlockHubPaths = new Set(['/deadlock', ...DEADLOCK_SECTIONS
   .filter(section => Object.hasOwn(SECTION_KIND, section.slug))
   .map(section => gamePath('deadlock', section.slug))])
+
+function referencedEditorialPaths(article: EditorialArticle, heroLinks: readonly { href: string }[], preview: boolean) {
+  const paths = new Set<string>()
+  if (!preview && isPathAdEligible(article.path, true)) paths.add(article.path)
+  if (article.game !== 'deadlock') return [...paths]
+
+  for (const link of heroLinks) paths.add(link.href)
+  for (const link of [...(article.related ?? []), ...article.sections.flatMap(section => section.links ?? [])]) {
+    if (!deadlockHubPaths.has(link.href)) paths.add(link.href)
+  }
+  for (const section of article.sections) {
+    for (const cell of section.table?.rows.flat() ?? []) {
+      const media = getDeadlockCellMedia(cell)
+      if (media?.type === 'hero') paths.add(gamePath('deadlock', 'heroes', media.slug))
+    }
+  }
+  return [...paths]
+}
 
 function TableCellContent({ text, game, publishedPaths }: { text: string; game: EditorialArticle['game']; publishedPaths: ReadonlySet<string> | null }) {
   const media = game === 'deadlock' ? getDeadlockCellMedia(text) : undefined
@@ -33,14 +52,15 @@ function TableCellContent({ text, game, publishedPaths }: { text: string; game: 
 
 export default async function GameEditorialArticle({ article: a, preview = false }: { article: EditorialArticle; preview?: boolean }) {
   const section = Object.keys(SECTION_KIND).find(section => SECTION_KIND[section] === a.kind)!
-  const published = await publishedEditorial(a.game)
+  const heroSections = a.game === 'deadlock' ? ['heroes', 'counters', 'builds'] : ['heroes', 'counters', 'team-comps']
+  const heroLinks = a.hero ? heroSections.filter(item => item !== section).map(item => ({ section: item, href: gamePath(a.game, item, a.hero) })) : []
+  const published = await publishedEditorial(a.game, referencedEditorialPaths(a, heroLinks, preview))
   const publishedPaths = a.game === 'deadlock' ? new Set(published.map(article => article.path)) : null
   const allowAds = isReviewedGameArticleAdEligible(a, published, preview)
-  const heroSections = a.game === 'deadlock' ? ['heroes', 'counters', 'builds'] : ['heroes', 'counters', 'team-comps']
-  const links = a.hero ? heroSections.filter(item => item !== section && (!publishedPaths || publishedPaths.has(gamePath(a.game, item, a.hero)))) : []
+  const links = heroLinks.filter(link => !publishedPaths || publishedPaths.has(link.href))
   const isPublicLink = (link: { href: string }) => !publishedPaths || deadlockHubPaths.has(link.href) || publishedPaths.has(link.href)
   const related = a.related?.filter(isPublicLink)
-  const heroLinks = links.length > 0 && <nav className={`game-related${a.game === 'deadlock' ? ' game-hero-resources' : ''}`} aria-label="Sigue aprendiendo">{links.map(section => <Link key={section} href={gamePath(a.game, section, a.hero)}>{a.game === 'deadlock' ? `${section === 'heroes' ? 'Guía de' : section === 'counters' ? 'Counters de' : 'Build de'} ${deadlockHeroLabel(a.hero)}` : section === 'heroes' ? 'Guía del héroe' : section === 'counters' ? 'Cómo responder a este héroe' : section === 'team-comps' ? 'Composiciones y sinergias' : 'Build y compras'}</Link>)}</nav>
+  const heroResources = links.length > 0 && <nav className={`game-related${a.game === 'deadlock' ? ' game-hero-resources' : ''}`} aria-label="Sigue aprendiendo">{links.map(({ section, href }) => <Link key={href} href={href}>{a.game === 'deadlock' ? `${section === 'heroes' ? 'Guía de' : section === 'counters' ? 'Counters de' : 'Build de'} ${deadlockHeroLabel(a.hero)}` : section === 'heroes' ? 'Guía del héroe' : section === 'counters' ? 'Cómo responder a este héroe' : section === 'team-comps' ? 'Composiciones y sinergias' : 'Build y compras'}</Link>)}</nav>
   const fallbackHero = a.game === 'deadlock' ? getDeadlockHeroMedia(a.hero) : undefined
   const hero = fallbackHero ? { ...fallbackHero, abilities: a.abilities ?? fallbackHero.abilities } : undefined
   const illustrated = a.kind === 'hero' && Boolean(hero)
@@ -71,7 +91,7 @@ export default async function GameEditorialArticle({ article: a, preview = false
         {a.path === '/deadlock/guides/mods-deadlock' && (
           <p><a href="https://deadlockmods.app/download">Ver instaladores de Deadlock Mod Manager</a></p>
         )}
-        {a.game === 'deadlock' && heroLinks}
+        {a.game === 'deadlock' && heroResources}
         <ArticleAd position="summary" allowAds={allowAds} />
         {a.mapAtlas && <DeadlockMapAtlas atlas={a.mapAtlas} />}
         {a.game === 'deadlock' && a.kind === 'build' && a.buildImport && <DeadlockBuildImport build={a.buildImport} heroName={hero?.name ?? a.aliases?.[0] ?? a.hero ?? a.slug} />}
@@ -101,7 +121,7 @@ export default async function GameEditorialArticle({ article: a, preview = false
         })}
         {a.faq && a.faq.length > 0 && <section><h2>Preguntas frecuentes</h2>{a.faq.map(faq => <details className="game-faq" key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</section>}
         {!illustrated && <section className="game-checklist"><h2>Antes de tu próxima partida</h2><ul>{a.checklist.map((tip, i) => <li key={i}>{tip}</li>)}</ul></section>}
-        {a.game !== 'deadlock' && heroLinks}
+        {a.game !== 'deadlock' && heroResources}
         {related && related.length > 0 && <nav className="game-related" aria-label="Guías relacionadas">{related.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}</nav>}
         {showReferences && <details className="game-sources"><summary>Referencias</summary><ul>{a.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></li>)}</ul></details>}
       </div>

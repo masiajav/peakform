@@ -17,6 +17,7 @@ describe('Deadlock contextual links',()=>{
  it('links a precise alias only when the hero guide is published',async()=>{
   published.mockResolvedValue([{path:'/deadlock/heroes/ivy'}])
   const html=renderToStaticMarkup(await GameEditorialArticle({article}))
+  expect(published).toHaveBeenCalledWith('deadlock', expect.arrayContaining(['/deadlock/heroes/ivy']))
   expect(html.match(/href="\/deadlock\/heroes\/ivy"/g)).toHaveLength(1)
   expect(html).toContain('Hiedra (Ivy)')
   expect(html).toContain('Vigila a Hiedra')
