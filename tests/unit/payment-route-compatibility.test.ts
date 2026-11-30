@@ -109,4 +109,17 @@ describe('request API migration preserves payment authorization', () => {
     expect(state.session).not.toHaveBeenCalled()
     expect(state.writes).not.toHaveBeenCalled()
   })
+
+  it.each([false, true])('does not create checkout for missing or unconfirmed accounts (failed=%s)', async statusCheckFailed => {
+    state.user = { id: 'buyer-fixture', email: 'buyer@example.test' }
+    state.row = { id: 'expert-fixture', tier_starter_enabled: true, stripe_account_id: 'acct_fixture' }
+    state.status.mockResolvedValue({
+      ...evaluateStripeConnectAccount({ country: 'ES', capabilities: { transfers: 'active' } }),
+      accountExists: statusCheckFailed,
+      statusCheckFailed,
+    })
+    expect((await checkout(request({ expertId: 'expert-fixture', tier: 'starter' }))).status).toBe(statusCheckFailed ? 503 : 409)
+    expect(state.session).not.toHaveBeenCalled()
+    expect(state.writes).not.toHaveBeenCalled()
+  })
 })

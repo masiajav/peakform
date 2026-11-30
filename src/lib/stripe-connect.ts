@@ -65,6 +65,7 @@ export function requiresOnBehalfOf(country: string | null | undefined) {
 }
 
 export function isStripeAccountReadyForCheckout(status: StripeConnectStatus) {
+  if (!status.accountExists || status.statusCheckFailed) return false
   if (!status.readyForDestinationCharges) return false
   if (!requiresOnBehalfOf(status.country)) return true
   return status.cardPaymentsStatus === 'active'
@@ -105,10 +106,12 @@ export async function getStripeConnectStatus(accountId: string | null | undefine
       code,
     })
     const unavailableStatus = evaluateStripeConnectAccount({})
+    // Stripe also returns account_invalid for missing or disconnected accounts.
+    const accountUnavailable = code === 'resource_missing' || code === 'account_invalid'
     return {
       ...unavailableStatus,
-      accountExists: code !== 'resource_missing',
-      statusCheckFailed: code !== 'resource_missing',
+      accountExists: !accountUnavailable,
+      statusCheckFailed: !accountUnavailable,
     }
   }
 }

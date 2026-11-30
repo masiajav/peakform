@@ -324,7 +324,8 @@ export default async function ExpertDetailPage(props: { params: Promise<{ id: st
           expert={expert}
           hasUsedTrial={hasUsedTrial}
           isLoggedIn={!!user}
-          stripeConnected={isStripeAccountReadyForCheckout(stripeStatus) || stripeStatus.statusCheckFailed}
+          stripeConnected={isStripeAccountReadyForCheckout(stripeStatus)}
+          stripeStatusUnavailable={stripeStatus.statusCheckFailed}
         />
 
       </main>

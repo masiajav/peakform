@@ -1,12 +1,17 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+const stripe = vi.hoisted(() => ({ retrieve: vi.fn() }))
+vi.mock('@/lib/stripe', () => ({ getStripe: () => ({ accounts: { retrieve: stripe.retrieve } }) }))
 import {
   buildDestinationPaymentData,
   canResetStripeConnection,
   evaluateStripeConnectAccount,
+  getStripeConnectStatus,
   isStripeAccountReadyForCheckout,
   requiresOnBehalfOf,
 } from '@/lib/stripe-connect'
 import { isSupportedStripeCountry } from '@/lib/stripe-countries'
+
+afterEach(() => vi.restoreAllMocks())
 
 describe('Stripe Connect destination account readiness', () => {
   it.each([
@@ -55,6 +60,30 @@ describe('Stripe Connect destination account readiness', () => {
     expect(status.accountExists).toBe(false)
     expect(status.readyForDestinationCharges).toBe(false)
     expect(status.statusCheckFailed).toBe(false)
+  })
+
+  it.each(['missing', 'failed'])('rejects an apparently active account when status is %s', state => {
+    const status = evaluateStripeConnectAccount({ country: 'ES', capabilities: { transfers: 'active' } })
+    if (state === 'missing') status.accountExists = false
+    if (state === 'failed') status.statusCheckFailed = true
+    expect(isStripeAccountReadyForCheckout(status)).toBe(false)
+  })
+
+  it.each(['account_invalid', 'resource_missing'])('treats %s as an unavailable account rather than a temporary error', async code => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    stripe.retrieve.mockRejectedValueOnce({ code })
+    const status = await getStripeConnectStatus('acct_fixture')
+    expect(status.accountExists).toBe(false)
+    expect(status.statusCheckFailed).toBe(false)
+    expect(isStripeAccountReadyForCheckout(status)).toBe(false)
+  })
+
+  it.each(['StripeConnectionError', 'rate_limit', 'api_key_expired', 'unknown'])('blocks checkout on an unconfirmed status: %s', async code => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    stripe.retrieve.mockRejectedValueOnce({ code })
+    const status = await getStripeConnectStatus('acct_fixture')
+    expect(status.statusCheckFailed).toBe(true)
+    expect(isStripeAccountReadyForCheckout(status)).toBe(false)
   })
 
   it('requires card payments for a Latin American settlement merchant', () => {

@@ -54,4 +54,22 @@ describe('expert offers reflect the visible offer and confirmed checkout status'
     if (state === 'foreign cards inactive') { fixture.status.country = 'CL'; fixture.status.cardPaymentsStatus = 'pending' }
     return renderProfile().then(({ person }) => { expect(person.makesOffer).toBeUndefined() })
   })
+  it('keeps anonymous offers readable without suggesting purchase when verification fails', async () => {
+    fixture.status.statusCheckFailed = true
+    const { html } = await renderProfile()
+    expect(html).toContain('ELIGE TU TIER')
+    expect(html).toContain('€20.40')
+    expect(html).toContain('No hemos podido comprobar la disponibilidad del pago')
+    expect(html).not.toContain('INICIA SESION PARA COMPRAR')
+  })
+  it('distinguishes unavailable accounts from a temporary verification error', async () => {
+    fixture.status.accountExists = false
+    const { html } = await renderProfile()
+    expect(html).toContain('La cuenta de cobro de este experto no está disponible')
+    expect(html).not.toContain('INICIA SESION PARA COMPRAR')
+  })
+  it('keeps the login entry for anonymous visitors when payment is confirmed ready', async () => {
+    const { html } = await renderProfile()
+    expect(html).toContain('INICIA SESION PARA COMPRAR')
+  })
 })

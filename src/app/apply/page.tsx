@@ -2,8 +2,15 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import AppNav from '@/components/layout/AppNav'
+import { buildMetadata } from '@/lib/seo'
 import ApplyForm from './ApplyForm'
 import ExpertAuthSection from './ExpertAuthSection'
+
+export const metadata = buildMetadata({
+  title: 'Únete como analista de Overwatch',
+  description: 'Consulta los requisitos para analizar partidas de Overwatch en Replaid Lab y envía tu solicitud.',
+  path: '/apply',
+})
 
 export default async function ApplyPage() {
   const supabase = await createClient()

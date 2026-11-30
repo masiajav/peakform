@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   if (revision) return buildMetadata({ title: revision.title, description: revision.description, path: revision.path, type: 'article' })
   const quality = evergreenGuideQualityDecision(guide)
   return buildMetadata({
-    title: guide.seoTitle,
+    title: 'Composiciones de Overwatch: poke, dive y brawl con ejemplos',
     description: guide.seoDescription,
     path: `/guides/${guide.slug}`,
     type: 'article',

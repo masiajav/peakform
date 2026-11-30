@@ -28,9 +28,10 @@ interface Props {
   hasUsedTrial: boolean
   isLoggedIn: boolean
   stripeConnected: boolean
+  stripeStatusUnavailable: boolean
 }
 
-export default function TierSelector({ expert, hasUsedTrial, isLoggedIn, stripeConnected }: Props) {
+export default function TierSelector({ expert, hasUsedTrial, isLoggedIn, stripeConnected, stripeStatusUnavailable }: Props) {
   const enabledTiers = useMemo(
     () => STANDARD_TIERS.filter(tier => expert[ENABLED_FIELD[tier]] !== false),
     [expert],
@@ -48,8 +49,10 @@ export default function TierSelector({ expert, hasUsedTrial, isLoggedIn, stripeC
     ? (expert.trial_price ?? 0)
     : (expert[PRICE_FIELD[currentSelection]] as number)
   const { commission, total } = calculateTotal(basePrice)
+  const canBuy = stripeConnected && !stripeStatusUnavailable && isLoggedIn && !expert.service_paused
 
   async function handleBuy() {
+    if (!canBuy || loading) return
     setLoading(true)
     setError(null)
     try {
@@ -245,13 +248,15 @@ export default function TierSelector({ expert, hasUsedTrial, isLoggedIn, stripeC
         </div>
       )}
 
-      {!stripeConnected ? (
+      {!stripeConnected || stripeStatusUnavailable ? (
         <div style={{
           background: 'var(--surface)', border: '1px solid var(--border)',
           padding: '16px 20px', textAlign: 'center',
         }}>
           <p style={{ fontSize: 13, color: 'var(--text2)', margin: 0 }}>
-            La cuenta de cobro de este experto todavía no está disponible. No puedes completar el pedido ahora mismo.
+            {stripeStatusUnavailable
+              ? 'No hemos podido comprobar la disponibilidad del pago en este momento. Puedes consultar las ofertas e intentarlo de nuevo más tarde.'
+              : 'La cuenta de cobro de este experto no está disponible. Puedes consultar las ofertas, pero no completar un pedido ahora mismo.'}
           </p>
         </div>
       ) : isLoggedIn ? (

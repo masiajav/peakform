@@ -14,7 +14,7 @@ beforeEach(() => revision.mockReset().mockResolvedValue(null))
 
 const targets = [
   { path: '/counters/reinhardt', source: getCounterPillar('reinhardt')!, title: 'Counters de Reinhardt: qué jugar en Overwatch', metadata: () => counterMetadata({ params: Promise.resolve({ hero: 'reinhardt' }) }) },
-  { path: '/guides/composiciones-overwatch-5v5-6v6', source: evergreenGuides['composiciones-overwatch-5v5-6v6'], title: 'Poke, dive y brawl en Overwatch: diferencias y ejemplos', metadata: guideMetadata },
+  { path: '/guides/composiciones-overwatch-5v5-6v6', source: evergreenGuides['composiciones-overwatch-5v5-6v6'], title: 'Composiciones de Overwatch: poke, dive y brawl con ejemplos', metadata: guideMetadata },
 ]
 
 describe('target search presentation preserves editorial authorization', () => {
