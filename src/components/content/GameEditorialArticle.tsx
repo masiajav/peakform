@@ -45,6 +45,7 @@ export default async function GameEditorialArticle({ article: a, preview = false
   const hero = fallbackHero ? { ...fallbackHero, abilities: a.abilities ?? fallbackHero.abilities } : undefined
   const illustrated = a.kind === 'hero' && Boolean(hero)
   const showReferences = a.game !== 'deadlock'
+  const newsCover = a.game === 'overwatch' && a.kind === 'news' ? a.image : undefined
   const articleImages = [...new Set([a.image, ...a.sections.map(section => section.image?.src)]
     .filter((path): path is string => Boolean(path)))]
   const contents = <nav aria-label="En este artículo" className="game-toc">{a.sections.map((section, i) => <NextLink key={i} href={`#apartado-${i}`} prefetch={false}>{section.title}</NextLink>)}</nav>
@@ -63,7 +64,22 @@ export default async function GameEditorialArticle({ article: a, preview = false
       {illustrated && hero ? <header className="deadlock-hero-header">
         <div>{title}<ul className="deadlock-hero-tips">{a.checklist.map(tip => <li key={tip}>{tip}</li>)}</ul></div>
         <figure className="deadlock-hero-portrait"><Image src={hero.portrait} alt={hero.name} fill sizes="(max-width: 700px) 280px, 340px" priority /><figcaption>{hero.name}{hero.aliases.filter(alias => alias !== hero.name).length > 0 && <small>{hero.aliases.filter(alias => alias !== hero.name).join(' · ')}</small>}</figcaption></figure>
-      </header> : <>{title}{a.image && !a.mapAtlas && <Image className="game-article-image" src={a.image} alt={a.aliases?.[0] ?? a.title} width={200} height={260} />}</>}
+      </header> : <>
+        {title}
+        {newsCover ? (
+          <figure className="game-news-cover">
+            <Image
+              src={newsCover}
+              alt={a.imageAlt ?? a.title}
+              width={1280}
+              height={720}
+              sizes="(max-width: 840px) calc(100vw - 40px), 784px"
+              priority
+            />
+            {a.imageCredit && <figcaption>{a.imageCredit}</figcaption>}
+          </figure>
+        ) : a.image && !a.mapAtlas && <Image className="game-article-image" src={a.image} alt={a.imageAlt ?? a.aliases?.[0] ?? a.title} width={200} height={260} />}
+      </>}
 
       <ArticleAdLayout allowAds={allowAds}>
       <div className="game-article-reading">
