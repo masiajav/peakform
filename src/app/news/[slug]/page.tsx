@@ -29,7 +29,7 @@ const fetchNews = cache(async (slug: string) => {
 export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const params = await props.params;
   const revision = await editorialForPath('overwatch', `/news/${params.slug}`)
-  if (revision) return buildMetadata({title:revision.title,description:revision.description,path:revision.path,type:'article'})
+  if (revision) return buildMetadata({title:revision.title,description:revision.description,path:revision.path,image:revision.image,type:'article'})
   const article = await fetchNews(params.slug)
   if (!article) return {}
   const quality = announcementQualityDecision(article)

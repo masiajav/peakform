@@ -17,6 +17,7 @@ export type EditorialArticle = {
   game: GameId; kind: EditorialKind; slug: string; path: string; title: string; description: string
   seoTitle?: string
   hero?: string; aliases?: string[]; image?: string; publishedAt: string; updatedAt: string; patch: string
+  imageAlt?: string; imageCredit?: string
   intro: string; sections: EditorialSection[]
   abilities?: EditorialAbility[]
   buildImport?: DeadlockBuildImport
