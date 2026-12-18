@@ -1,9 +1,13 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { generateMetadata } from '@/app/team-comps/[hero]/page'
 import { absoluteUrl } from '@/lib/seo'
 import { STATIC_EDITORIAL_REVIEWS } from '@/lib/static-editorial-reviews'
 
-describe('composition metadata follows the publication decision', () => {
+// Exercise the static review registry independently of which revisions happen
+// to be present in Supabase. The published branch is covered in guide-tools.spec.ts.
+vi.mock('@/lib/editorial-store', () => ({ editorialForPath: vi.fn(async () => null) }))
+
+describe('static composition metadata follows the publication decision', () => {
   it('explicitly indexes only the individually approved compositions', async () => {
     for (const hero of ['shion', 'ana', 'genji', 'kiriko', 'reinhardt', 'dva', 'winston', 'cassidy', 'tracer', 'zarya', 'sombra', 'roadhog', 'doctrine', 'domina', 'jetpack-cat', 'wuyang']) {
       const metadata = await generateMetadata({ params: Promise.resolve({ hero }) })

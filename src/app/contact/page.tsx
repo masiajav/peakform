@@ -6,7 +6,7 @@ import { absoluteUrl, buildMetadata, SITE_NAME } from '@/lib/seo'
 
 export const metadata: Metadata = buildMetadata({
   title: 'Contacto editorial y soporte',
-  description: 'Contacta con Replaid Lab para correcciones editoriales, privacidad, soporte, colaboraciones y dudas sobre contenido de Overwatch.',
+  description: 'Contacta con Replaid Lab para corregir una guía de Overwatch o Deadlock, resolver dudas de privacidad, pedir soporte o proponer una colaboración.',
   path: '/contact',
 })
 

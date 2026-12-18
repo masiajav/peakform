@@ -205,6 +205,10 @@ export default function LoginPage() {
             </p>
           </div>
         )}
+        <nav aria-label="Información legal" style={{ display: 'flex', justifyContent: 'center', gap: 20, marginTop: 20, fontSize: 12 }}>
+          <Link href="/privacy" style={{ color: 'var(--text2)' }}>Privacidad</Link>
+          <Link href="/legal" style={{ color: 'var(--text2)' }}>Aviso legal</Link>
+        </nav>
       </div>
     </div>
   )

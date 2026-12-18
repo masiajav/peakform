@@ -6,6 +6,11 @@ import JsonLd from './JsonLd'
 import DeadlockAbilityKit from './DeadlockAbilityKit'
 import DeadlockBuildImport from './DeadlockBuildImport'
 import DeadlockMapAtlas from './DeadlockMapAtlas'
+import PracticeForGuide, { hasPractice } from './PracticeForGuide'
+import ModTroubleshooter from './ModTroubleshooter'
+import BuildBudget from './BuildBudget'
+import { purchaseOptions } from '@/lib/build-budget'
+import styles from './GuideTools.module.css'
 import { DEADLOCK_SECTIONS, GAMES, gamePath } from '@/lib/games'
 import { SECTION_KIND, editorialVersion, type EditorialArticle } from '@/lib/editorial-record'
 import { publishedEditorial } from '@/lib/editorial-store'
@@ -67,11 +72,20 @@ export default async function GameEditorialArticle({ article: a, preview = false
   const showReferences = a.game !== 'deadlock'
   const articleImages = [...new Set([a.image, ...a.sections.map(section => section.image?.src)]
     .filter((path): path is string => Boolean(path)))]
-  const contents = <nav aria-label="En este artículo" className="game-toc">{a.sections.map((section, i) => <NextLink key={i} href={`#apartado-${i}`} prefetch={false}>{section.title}</NextLink>)}</nav>
+  const practice = hasPractice(a.path)
+  const purchases = a.game === 'deadlock' && (a.kind === 'build' || a.kind === 'counter') ? purchaseOptions(a.sections) : []
+  const contents = <nav aria-label="En este artículo" className="game-toc">
+    {a.sections.map((section, i) => <NextLink key={i} href={`#apartado-${i}`} prefetch={false}>{section.title}</NextLink>)}
+    {practice && <a href="#ejercicio">Practicar una decisión</a>}
+  </nav>
   const title = <>
     <p className="eyebrow">{GAMES[a.game].name} · {sectionLabels[section]}</p>
     <h1>{a.title}</h1><p className="game-lead">{a.description}</p>
     <p className="game-meta">Actualizado el {new Date(a.updatedAt).toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid' })} · {a.patch}</p>
+    <div className={styles.byline}>
+      <span>Por <NextLink href="/about" prefetch={false}>{SITE_NAME}</NextLink></span>
+      <NextLink href="/editorial-methodology#revision" prefetch={false}>Cómo revisamos las guías</NextLink>
+    </div>
   </>
 
   return <div className={`game-page game-${a.game}`}><PublicNav />
@@ -89,7 +103,10 @@ export default async function GameEditorialArticle({ article: a, preview = false
       <div className="game-article-reading">
         <p className="game-article-intro">{a.intro}</p>
         {a.path === '/deadlock/guides/mods-deadlock' && (
-          <p><a href="https://deadlockmods.app/download">Ver instaladores de Deadlock Mod Manager</a></p>
+          <>
+            <p><a href="https://deadlockmods.app/download">Ver instaladores de Deadlock Mod Manager</a></p>
+            <ModTroubleshooter />
+          </>
         )}
         {a.game === 'deadlock' && heroResources}
         <ArticleAd position="summary" allowAds={allowAds} />
@@ -97,6 +114,7 @@ export default async function GameEditorialArticle({ article: a, preview = false
         {a.game === 'deadlock' && a.kind === 'build' && a.buildImport && <DeadlockBuildImport build={a.buildImport} heroName={hero?.name ?? a.aliases?.[0] ?? a.hero ?? a.slug} />}
         {a.buildImportUnavailable && <p role="note">El código de importación anterior ya no estaba disponible al comprobarlo el {new Date(a.buildImportUnavailable.checkedAt).toLocaleDateString('es-ES', { timeZone: 'UTC' })}. Puedes seguir la guía de compras de abajo y adaptar los objetos a tu partida.</p>}
         {illustrated && hero && <DeadlockAbilityKit hero={hero} sections={a.sections} />}
+        {purchases.length > 0 && <BuildBudget key={editorialVersion(a)} options={purchases} />}
         {a.mapAtlas ? <details className="game-map-toc"><summary>Índice de la guía · {a.sections.length} apartados</summary>{contents}</details> : contents}
         {a.sections.map((section, i) => {
           const ability = illustrated ? deadlockAbilityForHeading(hero, section.title) : undefined
@@ -119,11 +137,13 @@ export default async function GameEditorialArticle({ article: a, preview = false
             </table></div>}
           </section>
         })}
+        {practice && <PracticeForGuide path={a.path} />}
         {a.faq && a.faq.length > 0 && <section><h2>Preguntas frecuentes</h2>{a.faq.map(faq => <details className="game-faq" key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</section>}
         {!illustrated && <section className="game-checklist"><h2>Antes de tu próxima partida</h2><ul>{a.checklist.map((tip, i) => <li key={i}>{tip}</li>)}</ul></section>}
         {a.game !== 'deadlock' && heroResources}
         {related && related.length > 0 && <nav className="game-related" aria-label="Guías relacionadas">{related.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}</nav>}
         {showReferences && <details className="game-sources"><summary>Referencias</summary><ul>{a.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title}</a></li>)}</ul></details>}
+        <div className={styles.correction}>¿Ha cambiado algo en el juego? <NextLink href="/contact" prefetch={false}>Avisar de un error</NextLink></div>
       </div>
       </ArticleAdLayout>
     </main>

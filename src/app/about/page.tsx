@@ -51,7 +51,7 @@ export default function AboutPage() {
         <section>
           <h2>Correcciones y responsabilidad</h2>
           <p>
-            Una guía puede quedarse atrás después de un parche o no cubrir una situación concreta. Si detectas un dato incorrecto, indícanos la URL y el punto exacto desde la página de contacto.
+            Replaid Lab firma las guías del equipo. Las revisiones de partidas que ofrecen los <Link href="/experts">analistas de Overwatch</Link> son un servicio aparte. Puedes consultar <Link href="/editorial-methodology#revision">cómo preparamos y comprobamos las guías</Link> y <Link href="/contact">avisarnos de un error</Link> con la URL y el apartado afectado.
           </p>
         </section>
 

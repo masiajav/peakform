@@ -4,8 +4,8 @@ import PublicNav from '@/components/layout/PublicNav'
 import { buildMetadata } from '@/lib/seo'
 
 export const metadata: Metadata = buildMetadata({
-  title: 'Cómo usar las guías de Overwatch y Deadlock',
-  description: 'Encuentra tu héroe, prepara un matchup y adapta tus compras. Un punto de partida para aprovechar las guías de Overwatch y Deadlock.',
+  title: 'Cómo usar y cómo revisamos las guías de Overwatch y Deadlock',
+  description: 'Aprende a preparar un enfrentamiento, interpretar una build y practicar con tus partidas. Consulta quién publica las guías y cómo corregir un error.',
   path: '/editorial-methodology',
 })
 
@@ -52,6 +52,26 @@ export default function EditorialMethodologyPage() {
           <h2>Practica un cambio y vuelve a mirar</h2>
           <p>
             Prueba una pauta concreta durante varias situaciones comparables: conservar una salida, esperar un control enemigo o llegar con una compra útil. Al revisar la partida, mira qué ocurrió antes de la pelea, además de su resultado. Consulta también la fecha y el parche que figuran en la guía si ha cambiado una habilidad.
+          </p>
+        </section>
+
+        <section id="revision">
+          <h2>Quién escribe y cómo se revisan las guías</h2>
+          <p>
+            <Link href="/about">Replaid Lab</Link> se hace responsable de las guías firmadas por la web. Usamos asistentes de IA para localizar cambios, preparar borradores y contrastar el texto. Parte de la revisión está automatizada. La firma de Replaid Lab no implica que un jugador profesional haya probado cada consejo.
+          </p>
+          <p>
+            Para actualizar una ficha contrastamos los cambios de la versión con la descripción de las habilidades y comprobamos qué ejemplos siguen siendo útiles. En las revisiones automatizadas se guarda un registro de las comprobaciones de datos, enlaces y presentación en móvil y escritorio. Si cambia el texto, el registro anterior deja de validar esa versión.
+          </p>
+          <p>
+            Una cifra de coste se puede comprobar en la tienda. Elegir entre dos compras depende de tu partida. Por eso las tablas explican cuándo puede servir un objeto y dónde está su límite. El <Link href="/#practica">entrenador de decisiones</Link> plantea situaciones simuladas y te propone ejercicios para tus propias partidas.
+          </p>
+        </section>
+
+        <section>
+          <h2>Si el juego ya ha cambiado</h2>
+          <p>
+            Compara el parche indicado en la guía con el que estás jugando. Las noticias conservan el contexto de su publicación. Si un precio ha cambiado o un código ha dejado de funcionar, <Link href="/contact">avísanos</Link> con el enlace, el apartado y lo que ves en el juego. Evita incluir datos de tu cuenta.
           </p>
         </section>
 

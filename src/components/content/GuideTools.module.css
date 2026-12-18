@@ -1,0 +1,59 @@
+.byline {
+  display: flex;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+  margin: 12px 0 20px;
+  font-size: 13px;
+  color: #cecec7;
+}
+.byline a, .correction a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.correction { font-size: 14px; color: #c3c4bc; margin-top: 32px; }
+.tool {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 24px 0;
+  padding: clamp(16px, 3vw, 25px);
+  border: 1px solid #48593a;
+  border-radius: 8px;
+  background: linear-gradient(115deg, #1d2717, #10150e);
+  color: #f0f3e8;
+  scroll-margin-top: 100px;
+  overflow-wrap: anywhere;
+}
+.tool summary { cursor: pointer; color: #d3ebac; font-weight: 700; line-height: 1.5; }
+.tool small { display: block; color: #b7c1af; font-size: 14px; line-height: 1.6; margin-top: 12px; }
+.tool h3 { margin: 6px 0; font-size: 23px; line-height: 1.2; }
+.tool p { margin: 12px 0 0; }
+.tool svg { width: 100%; max-width: 440px; display: block; margin: 16px auto; background: #10170e; border-radius: 5px; }
+.label { color: #cfe6a2; font-size: 12px; text-transform: uppercase; letter-spacing: 1.4px; }
+.inputs, .choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.inputs { grid-template-columns: minmax(115px, 1fr) minmax(0, 2fr); }
+.tool label { min-width: 0; font-size: 14px; color: #dde4d6; }
+.tool input, .tool select, .tool button {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #798c63;
+  border-radius: 4px;
+  background: #0e130c;
+  color: #f4f6ec;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.tool button, .tool select { cursor: pointer; }
+.tool input, .tool select { margin-top: 8px; }
+.tool button:hover, .tool button[aria-pressed=true] { color: #0f140c; background: #c5d99b; }
+:global(.game-overwatch) .tool { background: #191714; border-color: #79513d; }
+:global(.game-overwatch) .tool .label { color: #ffb585; }
+:global(.game-overwatch) .tool button { background: #100e0c; border-color: #ba805b; }
+:global(.game-overwatch) .tool button:is(:hover, [aria-pressed=true]) { color: #16100b; background: #ffb585; }
+:global(.game-overwatch) .tool .result { border-color: #ffb585; color: #f9dfcc; }
+.tool :focus-visible { outline: 2px solid #d5efb5; outline-offset: 3px; }
+.tool .result { margin-top: 18px; border-left: 3px solid #c5d99b; padding-left: 14px; line-height: 1.6; color: #e2efca; }
+@media (max-width: 580px) {
+  .inputs, .choices { grid-template-columns: minmax(0, 1fr); }
+}
