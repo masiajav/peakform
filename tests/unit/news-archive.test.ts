@@ -37,8 +37,10 @@ describe('news archive page', () => {
     state.published.mockResolvedValue([])
     const html = renderToStaticMarkup(await resolveArchive(await NewsPage()))
     expect(html).toContain('Archivo de Overwatch Season 4')
-    expect(html).toContain('Shadow Monarch hasta el 19 de octubre de 2026')
-    expect(html).toContain('El plazo del vale mítico de BlizzCon terminó el 5 de octubre')
+    expect(html).not.toContain('Shadow Monarch hasta')
+    expect(html).not.toContain('Última revisión del archivo')
+    expect(html).toContain('Buscar en la hemeroteca')
+    expect(html).toContain('dateTime="2026-09-12"')
     expect(html).not.toContain('Halloween está activo')
     expect(html).not.toContain('Si vuelves a jugar estos días, empieza por el resumen de')
   })
@@ -60,6 +62,8 @@ describe('news archive page', () => {
     for (const path of ['/news/shared', '/news/unique', '/blizzcon-2026-overwatch-horarios-espana', '/patch-notes/editorial-patch']) {
       expect(html.split(`href="${path}"`).length - 1).toBe(1)
     }
+    expect(html.indexOf('Parche editorial')).toBeLessThan(html.indexOf('Revisión editorial vigente'))
+    expect(html.indexOf('Noticia legacy única')).toBeLessThan(html.indexOf('BlizzCon revisada'))
     expect(html).toContain('Revisión editorial vigente')
     expect(html).toContain('BlizzCon revisada')
     expect(html).not.toContain('Tarjeta legacy anterior')

@@ -1,3 +1,4 @@
+import PracticeRound from './PracticeRound'
 import Image from 'next/image'
 import Link from '@/components/layout/NavigationLink'
 import PublicNav from '@/components/layout/PublicNav'
@@ -6,14 +7,23 @@ import styles from './home-practice.module.css'
 
 export const metadata = buildMetadata({
   title: 'Guías y herramientas de Overwatch y Deadlock en español',
-  description: 'Prepara una composición con Pick Lab, revisa una repetición de Overwatch o explora las rutas y objetivos del mapa interactivo de Deadlock.',
+  description: 'Practica decisiones de Overwatch y Deadlock con ejercicios interactivos, prueba composiciones en Pick Lab y explora el mapa de la ciudad.',
   path: '/',
 })
 export default function Page() {
   return <><PublicNav /><main className="game-selector">
-    <p className="eyebrow">REPLAID LAB</p>
-    <h1>Tu juego.<br /><span>Tus guías.</span></h1>
-    <p className="game-lead">Busca a tu héroe, consulta sus counters o aprende lo que te falta para tu próxima partida.</p>
+    <div className={styles.opening}>
+      <header>
+        <p className="eyebrow">REPLAID LAB</p>
+        <h1>Tu juego.<br /><span>Tus guías.</span></h1>
+        <p className="game-lead">Resuelve tres jugadas de Overwatch o Deadlock y llévate un plan de práctica para tu próxima partida.</p>
+        <div className={styles.quick}>
+          <Link href="/pick-lab">Pick Lab ↗</Link>
+          <Link href="/deadlock/maps/la-ciudad">Mapa interactivo ↗</Link>
+        </div>
+      </header>
+      <PracticeRound />
+    </div>
     <div className="game-choice-grid">
       <Link href="/overwatch" className="game-choice choice-overwatch">
         <div className="game-choice-art" aria-hidden="true"><Image src="/heroes/tracer.png" alt="" width={220} height={220} /><span>OW</span></div>

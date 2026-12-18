@@ -51,6 +51,7 @@ export default function PublicFooter() {
 
         <nav className="public-footer-column" aria-label="Contenido de Replaid Lab">
           <strong>Contenido</strong>
+          <Link href="/#practica" prefetch={false}>Practicar jugadas</Link>
           {links.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}
         </nav>
 

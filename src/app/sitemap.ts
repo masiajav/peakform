@@ -36,14 +36,14 @@ import { mergeReviewedGuideVideo, reviewedGuideVideoSource } from '@/lib/reviewe
 export const dynamic = 'force-dynamic'
 
 const STATIC_LAST_MODIFIED: Record<string, string> = {
-  '/': '2026-11-25',
+  '/': '2026-12-18',
   '/overwatch': '2026-11-25',
   '/editorial-methodology': '2026-11-25',
   '/guides': '2026-10-18',
   '/experts': '2026-10-17',
   '/heroes': '2026-11-18',
   '/counters': '2026-10-03',
-  '/news': '2026-10-15',
+  '/news': '2026-12-18',
   '/privacy': PRIVACY_REVIEW_DATE,
   '/legal': TRUST_REVIEW_DATE,
   '/blizzcon-2026-overwatch-horarios-espana': '2026-10-01',
@@ -125,6 +125,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const modified = Date.parse(patch.updatedAt)
     return latest === undefined ? modified : Math.max(latest, modified)
   }, undefined)
+  const newsHubDate = overwatchEditorial.reduce((latest, article) => {
+    if (article.kind !== 'news' && article.kind !== 'patch_note') return latest
+    const timestamp = Date.parse(article.updatedAt)
+    return timestamp > latest ? timestamp : latest
+  }, Date.parse(STATIC_LAST_MODIFIED['/news']))
   const staticRoutes: MetadataRoute.Sitemap = [
     '',
     '/overwatch',
@@ -166,7 +171,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const reviewedRankedDate = guideSlug ? getRankedHeroGuide(guideSlug)?.modifiedAt : undefined
     const reviewedEvergreenDate = guideSlug && Object.hasOwn(evergreenGuides, guideSlug) ? evergreenGuides[guideSlug].modifiedAtIso : undefined
     const patchHubDate = normalizedPath === '/patch-notes' ? patchHubLastModified : undefined
-    const lastModified = patchHubDate ?? deadlockHubModified(normalizedPath, deadlockEditorial) ?? reviewedEvergreenDate ?? reviewedRankedDate ?? reviewedHeroDate ?? reviewedCounterDate ?? reviewedCompositionDate ?? MAP_LAST_MODIFIED[normalizedPath] ?? STATIC_LAST_MODIFIED[normalizedPath]
+    const lastModified = normalizedPath === '/news' ? newsHubDate : patchHubDate ?? deadlockHubModified(normalizedPath, deadlockEditorial) ?? reviewedEvergreenDate ?? reviewedRankedDate ?? reviewedHeroDate ?? reviewedCounterDate ?? reviewedCompositionDate ?? MAP_LAST_MODIFIED[normalizedPath] ?? STATIC_LAST_MODIFIED[normalizedPath]
     return {
       url: absoluteUrl(normalizedPath),
       ...(lastModified ? { lastModified: new Date(lastModified) } : {}),
